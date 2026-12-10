@@ -1,0 +1,11 @@
+/.venv/
+/build/
+/firmware/
+/samples/
+.m8-build-*/
+__pycache__/
+.DS_Store
+*.[Uu][Pp][Dd]
+*.[Ll][Uu][Tt]
+*.[Rr][Aa][Ww]
+*.[Dd][Nn][Gg]

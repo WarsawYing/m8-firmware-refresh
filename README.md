@@ -34,7 +34,7 @@ python3.12 -m venv .venv
 
 Use your copy of the original Leica M8 2.014 update as input. The build checks its SHA-256 and creates `build/ver1/M8-2_014.UPD` and `build/ver1/PROFILES/`. The profile folder contains `DEFAULT.LUT`, `KODACHRM.LUT` and `PORTRA16.LUT`. Copy the update and the `PROFILES` folder to the SD card root and follow the [Leica update instructions](https://leica-camera.com/sites/default/files/Instruction%20Firmware%20Update%20M8_M9_MM_ME_en.pdf).
 
-The ver1 update file has this SHA-256:
+Compare the generated update against the ver1 SHA-256 below.
 
 ```text
 da4c37a7bc5fcd7041348cbd8cd5bb30fa8f326a3db9cfaffa6c6b1f5e1d10b7
