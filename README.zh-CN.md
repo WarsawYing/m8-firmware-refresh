@@ -1,6 +1,6 @@
 # M8 Firmware Refresh
 
-[English](README.md) · [下载 ver1 源码 ZIP](https://github.com/WarsawYing/m8-firmware-refresh/archive/refs/tags/ver1.zip)
+[English](README.md) · [下载 ver1 源码 ZIP](https://github.com/WarsawYing/m8-firmware-refresh/archive/refs/heads/ver1.zip)
 
 **ver1 · Leica M8 · 固件 2.014**
 
