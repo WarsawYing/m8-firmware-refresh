@@ -4,6 +4,8 @@
 
 **ver1 · Leica M8 · firmware 2.014**
 
+Use the source ZIP and your own original Leica M8 2.014 update file to [build the ver1 update locally](#build-the-update).
+
 M8 Firmware Refresh puts ISO, exposure compensation, white balance and two JPG looks within reach of the rear controls. It brings together in-camera 14-bit DNG and the Kodachrome 64 and Portra 160 looks, with a new shooting workflow for the original M8.
 
 ![Shooting controls and the two-axis white balance adjustment](docs/controls-en.png)
@@ -22,7 +24,11 @@ The arrow shortcuts are available when the camera is awake and the rear screen i
 
 For the built-in JPG looks, select **Adobe RGB** for Kodachrome 64, **ECI RGB** for Portra 160, or **sRGB / Low saturation** for black and white. **JPG fine+RAW** saves a JPG alongside a `.RAW` file containing 14-bit DNG data.
 
-## Build ver1
+## Build the update
+
+1. Download and extract the ver1 source ZIP. It includes the patches, build scripts and colour profiles' source parameters.
+2. Get the original Leica M8 **2.014** update file, `m8-2_014.upd`, and note its path.
+3. Open a terminal in the extracted source folder and run the commands below on macOS. Replace `/path/to/m8-2_014.upd` with the path from step 2.
 
 On macOS, use Python 3.12, Xcode command-line tools and an ELF-capable `ld.lld`. The build looks for `ld.lld` on `PATH` and in the stable Rust toolchain. You can also set `ARM_LD` to the linker’s full path.
 
@@ -32,7 +38,7 @@ python3.12 -m venv .venv
 .venv/bin/python build.py /path/to/m8-2_014.upd
 ```
 
-Use your copy of the original Leica M8 2.014 update as input. The build checks its SHA-256 and creates `build/ver1/M8-2_014.UPD` and `build/ver1/PROFILES/`. The profile folder contains `DEFAULT.LUT`, `KODACHRM.LUT` and `PORTRA16.LUT`. Copy the update and the `PROFILES` folder to the SD card root and follow the [Leica update instructions](https://leica-camera.com/sites/default/files/Instruction%20Firmware%20Update%20M8_M9_MM_ME_en.pdf).
+The build checks the input's SHA-256 and creates `build/ver1/M8-2_014.UPD` and `build/ver1/PROFILES/`. The profile folder contains `DEFAULT.LUT`, `KODACHRM.LUT` and `PORTRA16.LUT`. Copy the update and the `PROFILES` folder to the SD card root and follow the [Leica update instructions](https://leica-camera.com/sites/default/files/Instruction%20Firmware%20Update%20M8_M9_MM_ME_en.pdf).
 
 Compare the generated update against the ver1 SHA-256 below.
 
