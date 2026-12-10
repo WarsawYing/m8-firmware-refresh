@@ -1,6 +1,6 @@
 # M8 Firmware Refresh
 
-[English](README.md)
+[English](README.md) · [下载 ver1 源码 ZIP](https://github.com/WarsawYing/m8-firmware-refresh/archive/refs/tags/ver1.zip)
 
 **ver1 · Leica M8 · 固件 2.014**
 
@@ -40,7 +40,9 @@ ver1 更新文件的 SHA-256 如下。
 da4c37a7bc5fcd7041348cbd8cd5bb30fa8f326a3db9cfaffa6c6b1f5e1d10b7
 ```
 
-## 上游贡献
+## 致谢
 
-- **gasdevmco** 实现了 RAW 设置保留、机内 14-bit DNG、机身数据显示、后拨轮 EV／ISO 和读卡加载色表。 [采用的源码 · v0.9.0](https://github.com/gasdevmco/leica-m8-firmware/tree/8e0f7ec57394db201899e3f3fcc52dc0d481bbd8) · [MIT 许可](upstream/gasdevmco-v0.9.0/LICENSE)
-- **lukebaze** 建立了 Kodachrome 64 和 Portra 160 的色彩模型，并开发了将其写入 M8 机内 JPG 流程的工具。 [采用的源码](https://github.com/lukebaze/LeicaM8-mod/tree/19ab4633d9fe35d6a62c55cc4a3adf7fc4a84351) · [MIT 许可](upstream/LeicaM8-mod/LICENSE)
+感谢两位原作者公开源码和研究记录。
+
+- **gasdevmco** 实现了 RAW 设置保留、机内 14-bit DNG、机身数据显示、后拨轮 EV／ISO 和读卡加载色表。 [GitHub 主页](https://github.com/gasdevmco) · [采用的源码 · v0.9.0](https://github.com/gasdevmco/leica-m8-firmware/tree/8e0f7ec57394db201899e3f3fcc52dc0d481bbd8) · [MIT 许可](upstream/gasdevmco-v0.9.0/LICENSE)
+- **lukebaze** 建立了 Kodachrome 64 和 Portra 160 的色彩模型，并开发了将其写入 M8 机内 JPG 流程的工具。 [GitHub 主页](https://github.com/lukebaze) · [采用的源码](https://github.com/lukebaze/LeicaM8-mod/tree/19ab4633d9fe35d6a62c55cc4a3adf7fc4a84351) · [MIT 许可](upstream/LeicaM8-mod/LICENSE)

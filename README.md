@@ -1,6 +1,6 @@
 # M8 Firmware Refresh
 
-[简体中文](README.zh-CN.md)
+[简体中文](README.zh-CN.md) · [Download ver1 source ZIP](https://github.com/WarsawYing/m8-firmware-refresh/archive/refs/tags/ver1.zip)
 
 **ver1 · Leica M8 · firmware 2.014**
 
@@ -42,5 +42,7 @@ da4c37a7bc5fcd7041348cbd8cd5bb30fa8f326a3db9cfaffa6c6b1f5e1d10b7
 
 ## Credits
 
-- **gasdevmco** developed the persistent RAW setting, in-camera 14-bit DNG, camera statistics, rear-dial EV/ISO and the SD-card profile loader. [Source used · v0.9.0](https://github.com/gasdevmco/leica-m8-firmware/tree/8e0f7ec57394db201899e3f3fcc52dc0d481bbd8) · [MIT license](upstream/gasdevmco-v0.9.0/LICENSE)
-- **lukebaze** developed the Kodachrome 64 and Portra 160 models and the tools for applying them to the M8’s JPG pipeline. [Source used](https://github.com/lukebaze/LeicaM8-mod/tree/19ab4633d9fe35d6a62c55cc4a3adf7fc4a84351) · [MIT license](upstream/LeicaM8-mod/LICENSE)
+Thank you to the original authors for sharing their code and research.
+
+- **gasdevmco** developed the persistent RAW setting, in-camera 14-bit DNG, camera statistics, rear-dial EV/ISO and the SD-card profile loader. [GitHub profile](https://github.com/gasdevmco) · [Source used · v0.9.0](https://github.com/gasdevmco/leica-m8-firmware/tree/8e0f7ec57394db201899e3f3fcc52dc0d481bbd8) · [MIT license](upstream/gasdevmco-v0.9.0/LICENSE)
+- **lukebaze** developed the Kodachrome 64 and Portra 160 models and the tools for applying them to the M8’s JPG pipeline. [GitHub profile](https://github.com/lukebaze) · [Source used](https://github.com/lukebaze/LeicaM8-mod/tree/19ab4633d9fe35d6a62c55cc4a3adf7fc4a84351) · [MIT license](upstream/LeicaM8-mod/LICENSE)
