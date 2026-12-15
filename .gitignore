@@ -9,3 +9,7 @@ __pycache__/
 *.[Ll][Uu][Tt]
 *.[Rr][Aa][Ww]
 *.[Dd][Nn][Gg]
+*.[Bb][Ii][Aa]
+*.[Cc][Uu][Bb][Ee]
+*.zip
+*.tar.gz
