@@ -1,10 +1,10 @@
-"""Run offline checks against one completed public R1 build. Never rebuild."""
+"""Run offline checks against one completed public E5 build. Never rebuild."""
 import argparse
 from pathlib import Path
 from struct import unpack_from as u, pack
 
 import numpy as np
-from build import RELEASE_SHA, PROFILES, verify
+from build import RELEASE_SHA, SLOT_SHA, PROFILES, verify
 from refresh12.play import exercise
 import unicorn as uc
 from unicorn.arm_const import *
@@ -13,11 +13,18 @@ from itertools import product
 if not __debug__:
     raise SystemExit('Tests require assertions. Disable Python optimization.')
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('output', type=Path, nargs='?', default=Path('build/ver1.2'))
+parser.add_argument('output', type=Path, nargs='?', default=Path('build/ver1.3'))
 p = parser.parse_args().output
 img = (p / 'M8-2_014.UPD').read_bytes()
-verify(img, RELEASE_SHA, 'R1')
-for name, expected in PROFILES.items():
+verify(img, RELEASE_SHA, 'E5')
+for slot in ('M8PIXEL0.M13', 'M8PIXEL1.M13'):
+    verify((p / 'BlankSlots' / slot).read_bytes(), SLOT_SHA, slot)
+from extras import EXTRAS
+tables = dict(PROFILES)
+for name, (_, _, digest) in EXTRAS.items():
+    if (p / 'PROFILES' / name).exists():
+        tables[name] = digest
+for name, expected in tables.items():
     verify((p / 'PROFILES' / name).read_bytes(), expected, name)
 assert img[:4] == b'PWAD' and u('<II', img, 4) == (8, 12)
 wad = {name.rstrip(b'\0'): (offset, size) for offset, size, name in
@@ -27,6 +34,9 @@ for site in (0x38aac, 0x38c00, 0x38d5c, 0x38ee8, 0x69930):
     code, = u('<I', img, a + site - 0x20000)
     assert code == 0xeb000000 | (((0x268f0 - site - 8) >> 2) & 0xffffff)
 exercise(img[a:a+n])
+from refresh13.verify13 import check_tile, check_transfer
+check_tile(img[a:a+n])
+check_transfer(img[a:a+n], p / 'PROFILES', tables)
 
 cpu=uc.Uc(uc.UC_ARCH_ARM,uc.UC_MODE_ARM)
 cpu.ctl_set_cpu_model(UC_CPU_ARM_PXA270)
@@ -62,7 +72,7 @@ mode='wb';lo=SP
 d=(p/'PROFILES/DEFAULT.LUT').read_bytes()
 assert img.find(d)>0
 total=0
-for filename in PROFILES:
+for filename in tables:
  f = p/'PROFILES'/filename
  b=f.read_bytes();assert len(b)==31760 and b[:464]==d[:464] and b[1004:1040]==d[1004:1040]
  mat=np.frombuffer(b,dtype='<i2',offset=464,count=270).astype(np.int64).reshape(30,3,3)
@@ -77,7 +87,7 @@ for filename in PROFILES:
  for a1,g in product(range(-4,5),repeat=2):
   cpu.mem_write(0x200000,b)
   cpu.mem_write(0x1531fc+125,bytes([(a1&15)|((g&15)<<4),0]))
-  assert call(0x2b5a8,0x2b5ac)==1
+  assert call(0x268e0,0x2b5ac)==1
   x=bytes(cpu.mem_read(0x200000,31760))
   assert x[:716]==b[:716] and x[752:]==b[752:]
   if not (a1 or g):assert x==b

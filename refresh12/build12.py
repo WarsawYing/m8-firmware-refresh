@@ -46,9 +46,9 @@ def build(ver, stock):
         ldr=r.a.u32(a-4)
         check(ldr>>12==0xe59f1 and r.a.u32(a+4+(ldr&4095))==0xd6590,'RAW argument')
         put(a,word(branch(a,0x884a4)),word(branch(a,ENTRY)),'BL skip_raw_bia')
-    controls(put,p,old,regions)
+    labels,regions=controls(put,p,old,regions)
     check(len(out)==len(ver) and sum(c['changed'] for c in changes)==sum(i!=j for i,j in zip(ver,out))==3398,'scope')
-    return bytes(out)
+    return bytes(out), dict(sha256=q.digest(out),labels=labels,regions=regions)
 
 
 def controls(put,p,old,regions):
@@ -80,3 +80,4 @@ def controls(put,p,old,regions):
     put(0x2b244,word(branch(0x2b244,0x2ad70,0xea000000)),word(branch(0x2b244,labels['row_label'],0xea000000)),'row_label')
     put(0x2b698,word(0x2b6b0),word(0x2b6b8),'empty hint before WB')
     put(0x2b6d9,b'Retry SET\0',b'DSP error\0','page-neutral error')
+    return labels,regions

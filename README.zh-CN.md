@@ -1,58 +1,61 @@
-# M8 Firmware Refresh 1.2 · R1
+# M8 Firmware Refresh 1.3 · 普通版 E5
 
-[English](README.md) · [下载 ver1.2 源码 ZIP](https://github.com/WarsawYing/m8-firmware-refresh/archive/refs/heads/ver1.2.zip) · [查看 ver1](https://github.com/WarsawYing/m8-firmware-refresh/tree/ver1)
+[English](README.md) · [下载 ver1.3 源码 ZIP](https://github.com/WarsawYing/m8-firmware-refresh/archive/refs/heads/ver1.3.zip) · [查看 ver1.2](https://github.com/WarsawYing/m8-firmware-refresh/tree/ver1.2)
 
-**适用于初代 Leica M8，基于原厂 2.014。** 本分支仅发布源码，R1 供离线工程验证。尚未验证实机启动、连续写卡和动态色彩切换。刷写失败可能导致数据丢失，机身也可能无法通过 SD 卡恢复。
+适用于初代 Leica M8。自备原厂 2.014，直接运行本分支的构建脚本，无需下载早期版本。仓库只提供源码。当前验证限于离线构建与仿真，实机启动、写卡和恢复仍待验证。升级失败可能导致机身无法再通过 SD 卡恢复。
 
-## 相比 ver1 的变化
+## 从 1.2 到 1.3
 
-- 长曝光仍采集并写入暗帧。四处回放遍历和一处计数同时跳过大写 BIA 和 RAW，针对[已知的回放卡死触发条件](https://github.com/gasdevmco/leica-m8-firmware/issues/8)。未按 PLAY 就停滞的原因仍待确认。
-- INFO 分别显示浏览位置、A/B 绑定和上次成功传输的色表。修复先绑定 B 再按 SET 无法绑定 A 的问题。传输异常会清除 ON。
-- 白平衡偏移改为先移动光标，按 **SET 应用**。移动时不读卡。归零需移回中心再按 SET。
-- 两套矩阵共用蓝色列增量，减少 G=B 分界处的跳变。两款胶片卡表保留 sRGB 低饱和度的固定黑白效果。
+普通版以 E5 为准。新增全尺寸 JPG 亮点和亮线校正，调整 ISO 列表、拨轮和半按退出，加入色表文件检查、共享缓冲区占用检查和发送结果提示。保留 1.2 的慢门 BIA 回放过滤和白平衡偏移。
 
-| INFO 与 A/B 绑定 | 白平衡偏移 |
-| --- | --- |
-| ![INFO](docs/bindings.png) | ![偏移](docs/grid.png) |
-| ![统计与版本](docs/stats.png) | ![加载失败](docs/look-failure.png) |
+## 普通模式
 
-以上是 ARM 仿真绘制的 320 × 240 画面，放大两倍展示。统计值和额外色表名称来自测试数据。
+- 待机按 ↑ 降低 ISO，↓ 提高。列表打开后可转后拨轮选档。待机拨轮首格唤出曝光补偿，此后每格调整 1/3 EV。
+- INFO 打开色表。用 ↑ ↓ 或拨轮选择，SET 绑定并应用 A，← 绑定并应用 B。B 初始为固定黑白。返回待机后按 → 切换。看到结果后按 INFO 或半按快门退出。
+- 红框表示浏览位置，绿色 Last 标出上次成功发送的表。Busy 时等待写卡结束。出现 LUT unknown 或 DSP error 时，空闲后用原绑定键重试。传输成功不保证 Blackfin 已切换矩阵。关机清除绑定和偏移。
+- 待机按 ← 打开白平衡，再按 → 进入网格。方向键预选，SET 应用。INFO 或半按快门放弃未提交移动。
+- 色表对照建议用全尺寸 JPG、sRGB、标准饱和度和标准对比度。回放过滤保留 BIA 文件，删除照片时同编号配套文件可能一起删除。
 
-## 拍摄操作
+## JPG 校正
 
-| 场景 | 按键 |
-| --- | --- |
-| 唤醒后背屏熄灭 | ↑↓ 调 ISO。后拨轮第一格进入曝光补偿，随后每格 ⅓ EV。半按退出。 |
-| ← 白平衡 | 原厂列表中按 → 进入偏移网格。← 蓝、→ 琥珀、↑ 绿、↓ 洋红。SET 应用并停留。INFO 或半按放弃未提交的调整。 |
-| → 切换 A/B | 初始 A 为 DEFAULT，B 为固定黑白。按 → 切换或重试。 |
-| INFO | ↑↓ 或拨轮浏览，SET 绑定至 A，← 绑定至 B，成功后立即应用。→ 查看统计和版本，← 返回。INFO 退出。 |
+在普通模式按 INFO、→、↓ 进入校正。盖好镜头盖，用单张、全尺寸 JPG Fine 和固定白平衡，在相同设置下拍三张。每张都先按 SET，再按快门，等写卡结束。可从 ISO 160 和 1/500 秒试起。
 
-卡载色表及偏移以全尺寸 JPEG、sRGB、标准饱和度和标准对比度为目标。内置 Adobe RGB 对应 Kodachrome 64，ECI RGB 对应 Portra 160，sRGB 低饱和度对应黑白。JPG fine+RAW 继续把 14-bit DNG 数据保存在 RAW 文件中。
-
-ON 表示最近一次传输收到成功返回。Blackfin 是否动态采用新矩阵仍需实机验证。重读同名文件需重新进入 INFO 并主动应用。遇到 Busy，等待写卡结束。遇到 DSP error 或 LUT unknown，在列表用原绑定键、切换页用 →、网格用 SET 重试。持续失败时停止测试。关机清除绑定和偏移。删除可能连带同编号配套文件，请先备份。
+复核页按 → 仅在本次开机试用，按 SET 保存并应用。要保存时，先将 `BlankSlots/` 内的 `M8PIXEL0.M13` 和 `M8PIXEL1.M13` 放在卡根目录。保留已有同名记录，避免用空模板覆盖。校正首页按 ↑ 停用。重新开机先拍一张全尺寸 JPG，再进入校正首页，按 → 选择最新记录或 ↓ 选前一份，按 SET 载入。校正仅影响后续全尺寸 JPG，RAW 和 DNG 保持原样。
 
 ## 本地构建与验证
 
 解压源码，自备原厂 M8 **2.014**。其他版本包括 2.024 均无法通过输入校验。在 macOS 上准备 Python 3.12、Xcode 命令行工具中的 Apple clang 和 `xcrun llvm-nm`，以及支持 ELF 的 `ld.lld`。脚本会从 PATH 或稳定版 Rust 工具链查找链接器，也可设置 `ARM_LD` 为其完整路径。验证环境使用 Apple clang 17.0.0（1700.6.4.2）。编译器差异可能改变布局并触发构建中止。
 
 ```sh
-python3.12 -m venv .venv
+/path/to/python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -B build.py /path/to/m8-2_014.upd
-(cd build/ver1.2 && shasum -a 256 -c SHA256SUMS)
-.venv/bin/python -B verify.py build/ver1.2
+(cd build/ver1.3 && shasum -a 256 -c SHA256SUMS)
+.venv/bin/python -B verify.py build/ver1.3
 ```
 
-构建脚本在临时目录重建 ver1 并逐级校验，仅将 R1 输出到新目录 `build/ver1.2/`。如指定 `--output 其他新目录`，请将相同路径传给 `verify.py`。验证脚本直接读取产物，不会重建固件。Unicorn 仿真需要 JIT 可执行内存。
+脚本在临时目录逐级构建和核对摘要。最终输出写到新目录 `build/ver1.3/`，也可用 `--output DIR` 指定其他新目录。将同一路径传给 `verify.py` 可以直接检验产物。Unicorn 仿真需要 JIT 可执行内存。
 
 ```text
 SHA-256
-2.014   99f5254847a92c68086f37b1a4140c359379801b479df12052136abb73f09ed0
-ver1    da4c37a7bc5fcd7041348cbd8cd5bb30fa8f326a3db9cfaffa6c6b1f5e1d10b7
-1.2 R1  b0e3e587e7d737d77b96c0941bb7e2f087e8284aafda8ac031dd8e9a8954ac31
+2.014    99f5254847a92c68086f37b1a4140c359379801b479df12052136abb73f09ed0
+ver1     da4c37a7bc5fcd7041348cbd8cd5bb30fa8f326a3db9cfaffa6c6b1f5e1d10b7
+1.2 R1   b0e3e587e7d737d77b96c0941bb7e2f087e8284aafda8ac031dd8e9a8954ac31
+1.3 E5   dbd3c8e41ae3bfd1f975c2a5743eaaa2dc3a7fec15e7b6e9651cec4b7fc59250
 ```
 
-与 ver1 相比，仅 PXA 内 3,398 字节发生变化。新增停用一条调试命令 `rrmem`，保留注册入口。启动、升级和关机路径与 ver1 一致。测试覆盖回放、未完成 JPG、计数、保护、成组删除、重扫、自动回放、寄存器保护及三张色表各 81 个偏移位置。文件系统和显示由测试程序模拟。实际写卡时延、短写和故障恢复仍需验证。
+离线验证覆盖长曝光回放、保护及成组删除、JPG 编码块的点线校正、色表发送前的数据和 81 个白平衡位置。
+
+## 额外七张色表
+
+`extras.py` 从用户自备的 ROGER WANG 33³ sRGB CUBE 生成 ETERNA、FUYUNO、HARUBENI、PRONEG、PROVIA、REALAACE 和 VELVIA。用 `--help` 查看所需文件名。脚本核对输入和输出 SHA-256，拒绝覆盖已有表。原始 CUBE 需自行取得。
+
+```sh
+.venv/bin/python -m pip install scipy==1.17.1
+.venv/bin/python -B extras.py --help
+.venv/bin/python -B extras.py /path/to/cubes build/ver1.3/PROFILES
+.venv/bin/python -B verify.py build/ver1.3
+```
 
 ## 自选 CUBE 转换
 

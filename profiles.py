@@ -314,7 +314,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('cube', type=Path)
     parser.add_argument('output', type=Path, help='new uppercase 8.3 profile name')
-    parser.add_argument('--base', type=Path, default=Path('build/ver1.2/PROFILES/DEFAULT.LUT'))
+    parser.add_argument('--base', type=Path, default=Path('build/ver1.3/PROFILES/DEFAULT.LUT'))
     group = parser.add_mutually_exclusive_group()
     group.add_argument('--fit-seed', action='store_true', help='use SciPy for an initial 33-point matrix fit')
     group.add_argument('--seed', type=Path, help='optional starting profile for the same look')

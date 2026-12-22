@@ -1,58 +1,61 @@
-# M8 Firmware Refresh 1.2 · R1
+# M8 Firmware Refresh 1.3 · Standard E5
 
-[简体中文](README.zh-CN.md) · [Download ver1.2 source ZIP](https://github.com/WarsawYing/m8-firmware-refresh/archive/refs/heads/ver1.2.zip) · [Previous version](https://github.com/WarsawYing/m8-firmware-refresh/tree/ver1)
+[简体中文](README.zh-CN.md) · [Download ver1.3 source ZIP](https://github.com/WarsawYing/m8-firmware-refresh/archive/refs/heads/ver1.3.zip) · [Previous version](https://github.com/WarsawYing/m8-firmware-refresh/tree/ver1.2)
 
-**Original Leica M8 · 2.014 · offline engineering build.** This source branch contains no firmware image. R1 has passed software checks only. Boot, card writes and colour changes on a camera remain unverified. A failed update can cause data loss or leave a body unable to recover by SD card. This build is for offline evaluation.
+For the original Leica M8. Supply a stock 2.014 update and build directly from this branch. Earlier releases are reconstructed locally. This repository contains source only. Offline checks do not establish camera boot, card reliability or recovery. A failed update may prevent SD card recovery.
 
-## Changes from ver1
+## From 1.2 to 1.3
 
-- Long exposures still record dark frames. Four playback paths and the image counter now skip uppercase BIA along with RAW. This addresses [the documented playback trigger](https://github.com/gasdevmco/leica-m8-firmware/issues/8). A stall before PLAY remains unexplained.
-- INFO distinguishes the selection, A/B assignments and the last acknowledged transfer. The same look can be bound to both slots. Transfer errors clear the ON indicator.
-- Preview white balance shifts without rereading the card on each step. **SET applies the shift.** Move to the centre and press SET to reset.
-- The two colour matrices use the same blue-column adjustment at the G=B boundary. The Kodachrome and Portra card profiles preserve monochrome at sRGB Low.
+The standard build is E5. It adds full-size JPEG bright point and line correction, revises ISO dial control and half-press dismissal, and checks profile data, shared buffer ownership and transfer status. The 1.2 BIA playback filter and white balance grid remain available.
 
-| INFO · bindings | White balance shift |
-| --- | --- |
-| ![INFO](docs/bindings.png) | ![WB](docs/grid.png) |
-| ![Statistics](docs/stats.png) | ![Transfer failure](docs/look-failure.png) |
+## Normal controls
 
-Emulated 320 × 240 screens at 2× scale. Statistics and extra look names are test data.
+- ↑ lowers ISO and ↓ raises it. Turn the dial in the ISO list to select a value. From standby the first dial click shows exposure compensation. Further clicks adjust by 1/3 EV.
+- INFO opens looks. Select with ↑ / ↓ or the dial. SET assigns and applies A, ← assigns and applies B. B starts at fixed monochrome. After the result, exit with INFO or a half-press. Press → in standby to switch.
+- The red frame shows the cursor. Green Last identifies the last successful transfer by name. Wait out Busy. Retry LUT unknown or DSP error with the same binding key when idle. A successful response does not confirm Blackfin matrix selection. Bindings and shift reset on power-off.
+- ← opens white balance. Press → for the grid. Preview with arrows, apply with SET, discard pending edits with INFO or a half-press.
+- For comparisons use full-size JPEG, sRGB and Standard saturation and contrast. Playback skips BIA files. Deletion can remove same-number companions.
 
-## Controls
+## JPEG correction
 
-| From | Control |
-| --- | --- |
-| Awake, screen off | ↑ / ↓ steps ISO. First dial click opens exposure compensation, then each click adjusts ⅓ EV. Half-press to exit. |
-| ← White balance | Use the native list. → opens the grid. ← blue, → amber, ↑ green, ↓ magenta. SET applies and stays in the grid. INFO or a half-press discards pending edits. |
-| → A/B | A starts at DEFAULT and B at fixed monochrome. Press → to switch or retry. |
-| INFO | Browse with ↑ / ↓ or the dial. SET binds and applies A, ← binds and applies B. → opens stats and the build ID. ← returns from stats. INFO exits. |
+In normal mode press INFO, →, ↓. Fit the lens cap, choose single shot, full-size JPEG Fine and fixed white balance. Take three frames with identical settings. Press SET before each exposure and wait for card writing to finish. ISO 160 and 1/500 s are a starting point.
 
-For card looks and shift use full-size JPEG, sRGB, Standard saturation and contrast. The built-in Adobe RGB, ECI RGB and sRGB Low settings give Kodachrome 64, Portra 160 and monochrome respectively. JPG fine+RAW retains the 14-bit DNG payload in the RAW file.
-
-ON records the last successful transfer response. Dynamic matrix use by the Blackfin processor still needs a camera test. Reopen INFO and explicitly apply to reload a file with the same name. After Busy, wait for writing to finish. After DSP error or LUT unknown, retry with the original binding key, → on A/B, or SET on the grid. Stop if the error persists. Assignments and shift reset at power-off. Back up files before deletion because companion files can be removed together.
+At review, → applies in RAM and SET saves and applies. To enable saving, place both files from `BlankSlots/` at the card root, `M8PIXEL0.M13` and `M8PIXEL1.M13`. Preserve existing records. Press ↑ on the correction home page to disable. After power-on take a full-size JPEG first, return to the correction page, choose latest with → or previous with ↓ and press SET to load. Correction affects subsequent full-size JPEGs only. RAW and DNG are unchanged.
 
 ## Build and verify
 
 Extract the ZIP. Provide your own original M8 **2.014** file. A different version, including 2.024, will fail the input check. On macOS use Python 3.12, Xcode command line tools including Apple clang and `xcrun llvm-nm`, and ELF-capable `ld.lld` on PATH or in the stable Rust toolchain. Alternatively set `ARM_LD` to its full path. Tested with Apple clang 17.0.0 (1700.6.4.2). Compiler differences can change the code layout and cause a safe build failure.
 
 ```sh
-python3.12 -m venv .venv
+/path/to/python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -B build.py /path/to/m8-2_014.upd
-(cd build/ver1.2 && shasum -a 256 -c SHA256SUMS)
-.venv/bin/python -B verify.py build/ver1.2
+(cd build/ver1.3 && shasum -a 256 -c SHA256SUMS)
+.venv/bin/python -B verify.py build/ver1.3
 ```
 
-The builder recreates ver1 in a temporary directory, checks each stage and writes **only R1** to a new `build/ver1.2/`. Use `--output DIR` for another new destination and pass the same directory to `verify.py`. The verifier runs the generated image without rebuilding. Unicorn needs executable memory for JIT.
+The builder checks the intermediate images in a temporary directory and writes the final output to a new `build/ver1.3/`. For another fresh destination use `--output DIR` and pass the same path to `verify.py`. The verifier reads the supplied output directly. Unicorn needs executable memory for JIT.
 
 ```text
 SHA-256
-2.014   99f5254847a92c68086f37b1a4140c359379801b479df12052136abb73f09ed0
-ver1    da4c37a7bc5fcd7041348cbd8cd5bb30fa8f326a3db9cfaffa6c6b1f5e1d10b7
-1.2 R1  b0e3e587e7d737d77b96c0941bb7e2f087e8284aafda8ac031dd8e9a8954ac31
+2.014    99f5254847a92c68086f37b1a4140c359379801b479df12052136abb73f09ed0
+ver1     da4c37a7bc5fcd7041348cbd8cd5bb30fa8f326a3db9cfaffa6c6b1f5e1d10b7
+1.2 R1   b0e3e587e7d737d77b96c0941bb7e2f087e8284aafda8ac031dd8e9a8954ac31
+1.3 E5   dbd3c8e41ae3bfd1f975c2a5743eaaa2dc3a7fec15e7b6e9651cec4b7fc59250
 ```
 
-The patch changes 3,398 bytes in PXA relative to ver1 and retires one more debug command, `rrmem`, retaining its registration stub. The loader, boot and shutdown paths are unchanged from ver1. The tests exercise playback, incomplete JPGs, counting, protection, grouped deletion, rescan, automatic review, register preservation and 81 shift positions for each of three profiles. Filesystem and display calls are simulated. Real write latency, short writes and recovery remain open risks.
+Offline checks cover long-exposure playback, protection and grouped deletion, point and line correction in a JPEG tile, pre-transfer data and all 81 white balance positions.
+
+## Seven additional profiles
+
+Supply your own ROGER WANG 33³ sRGB CUBEs for ETERNA, FUYUNO, HARUBENI, PRONEG, PROVIA, REALAACE and VELVIA. Run `extras.py --help` for exact filenames. The script checks both input and output SHA-256 and refuses to overwrite tables. Original CUBEs are not bundled.
+
+```sh
+.venv/bin/python -m pip install scipy==1.17.1
+.venv/bin/python -B extras.py --help
+.venv/bin/python -B extras.py /path/to/cubes build/ver1.3/PROFILES
+.venv/bin/python -B verify.py build/ver1.3
+```
 
 ## Optional CUBE conversion
 
