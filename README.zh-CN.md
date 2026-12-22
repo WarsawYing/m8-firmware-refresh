@@ -1,8 +1,14 @@
 # M8 Firmware Refresh 1.4 · 普通版 MENU R2
 
-[English](README.md) · [下载 ver1.4 源码 ZIP](https://github.com/WarsawYing/m8-firmware-refresh/archive/refs/heads/ver1.4.zip) · [查看 ver1.3](https://github.com/WarsawYing/m8-firmware-refresh/tree/ver1.3)
+[English](README.md) · [中文拍摄手册 · PDF](docs/1.4/M8-Refresh-1.4-zh-CN.pdf) · [三张宣传图](docs/1.4/posters/) · [下载 ver1.4 源码 ZIP](https://github.com/WarsawYing/m8-firmware-refresh/archive/refs/heads/ver1.4.zip) · [查看 ver1.3](https://github.com/WarsawYing/m8-firmware-refresh/tree/ver1.3)
 
-适用于初代 Leica M8。自备原厂 2.014，直接运行本分支的构建脚本，无需下载早期版本。仓库只提供源码。当前验证限于离线构建与仿真，实机启动、写卡和恢复仍待验证。升级失败可能导致机身无法再通过 SD 卡恢复。
+**肩屏看 ISO，取景器调曝光补偿。** 打开 M8-D 模式，拍完照片背屏保持熄灭。想回看时，按 PLAY。
+
+下图由普通版固件仿真生成。点开图片可查看大图。
+
+| 原厂 MENU 最下方的两个新选项 | M8-D 下按 SET 打开设置 |
+| :---: | :---: |
+| [<img src="docs/1.4/screens/menu.png" width="320" alt="原厂 MENU 最下方的两个新选项">](docs/1.4/screens/menu.png) | [<img src="docs/1.4/screens/m8-d.png" width="320" alt="M8-D 下按 SET 打开设置">](docs/1.4/screens/m8-d.png) |
 
 ## M8-D 与肩屏
 
@@ -10,7 +16,7 @@
 
 | 菜单 | 操作 |
 | --- | --- |
-| Top LCD | Shots 显示余量。ISO 显示手动感光度，160、320、640 原样显示，125 和 250 分别代表 1250 和 2500。 |
+| [Top LCD](docs/1.4/screens/top-lcd.png) | Shots 显示余量。ISO 显示手动感光度，160、320、640 原样显示，125 和 250 分别代表 1250 和 2500。 |
 | M8-D Mode | On 关闭日常背屏提示和普通自动回放。按 PLAY 看照片，按 SET 打开设置。 |
 
 M8-D 下，单按 ↑ 或 ↓ 临时查看手动 ISO。同向短按两次解锁，肩屏短暂显示 16、32、64、12 或 25。下一次按 ↑ 降低、↓ 提高。半按快门或停约 2.3 秒重新锁定。按住 INFO 暂看肩屏另一项。
@@ -21,19 +27,33 @@ M8-D 下，单按 ↑ 或 ↓ 临时查看手动 ISO。同向短按两次解锁�
 
 ## 普通模式
 
+| 在 ISO 列表中转动后拨轮 | 待机转拨轮调整曝光补偿 |
+| :---: | :---: |
+| [<img src="docs/1.4/screens/iso-list.png" width="320" alt="在 ISO 列表中转动后拨轮">](docs/1.4/screens/iso-list.png) | [<img src="docs/1.4/screens/ev.png" width="320" alt="待机转拨轮调整曝光补偿">](docs/1.4/screens/ev.png) |
+
 - 待机按 ↑ 降低 ISO，↓ 提高。列表打开后可转后拨轮选档。待机拨轮首格唤出曝光补偿，此后每格调整 1/3 EV。
 - INFO 打开色表。用 ↑ ↓ 或拨轮选择，SET 绑定并应用 A，← 绑定并应用 B。B 初始为固定黑白。返回待机后按 → 切换。看到结果后按 INFO 或半按快门退出。
 - 红框表示浏览位置，绿色 Last 标出上次成功发送的表。Busy 时等待写卡结束。出现 LUT unknown 或 DSP error 时，空闲后用原绑定键重试。传输成功不保证 Blackfin 已切换矩阵。关机清除绑定和偏移。
 - 待机按 ← 打开白平衡，再按 → 进入网格。方向键预选，SET 应用。INFO 或半按快门放弃未提交移动。
 - 色表对照建议用全尺寸 JPG、sRGB、标准饱和度和标准对比度。回放过滤保留 BIA 文件，删除照片时同编号配套文件可能一起删除。
 
+| 按 SET 将 KODACHRM 绑定到 A | 重开 INFO，绿色 Last 标出上次发送的色表 |
+| :---: | :---: |
+| [<img src="docs/1.4/screens/sent.png" width="320" alt="按 SET 将 KODACHRM 绑定到 A">](docs/1.4/screens/sent.png) | [<img src="docs/1.4/screens/last.png" width="320" alt="重开 INFO，绿色 Last 标出上次发送的色表">](docs/1.4/screens/last.png) |
+
 ## JPG 校正
+
+| 在机身状态页按 ↓ 进入校正 | 盖好镜头盖，准备拍第一张暗帧 |
+| :---: | :---: |
+| [<img src="docs/1.4/screens/stats.png" width="320" alt="在机身状态页按 ↓ 进入校正">](docs/1.4/screens/stats.png) | [<img src="docs/1.4/screens/armed.png" width="320" alt="盖好镜头盖，准备拍第一张暗帧">](docs/1.4/screens/armed.png) |
 
 在普通模式按 INFO、→、↓ 进入校正。盖好镜头盖，用单张、全尺寸 JPG Fine 和固定白平衡，在相同设置下拍三张。每张都先按 SET，再按快门，等写卡结束。可从 ISO 160 和 1/500 秒试起。
 
 复核页按 → 仅在本次开机试用，按 SET 保存并应用。要保存时，先将 `BlankSlots/` 内的 `M8PIXEL0.M13` 和 `M8PIXEL1.M13` 放在卡根目录。保留已有同名记录，避免用空模板覆盖。校正首页按 ↑ 停用。重新开机先拍一张全尺寸 JPG，再进入校正首页，按 → 选择最新记录或 ↓ 选前一份，按 SET 载入。校正仅影响后续全尺寸 JPG，RAW 和 DNG 保持原样。
 
 ## 本地构建与验证
+
+适用于初代 Leica M8。自备原厂 2.014，直接运行本分支的构建脚本，无需下载早期版本。仓库不含固件镜像。当前验证限于离线构建与仿真，实机启动、写卡和恢复仍待验证。升级失败可能导致机身无法再通过 SD 卡恢复。
 
 解压源码，自备原厂 M8 **2.014**。其他版本包括 2.024 均无法通过输入校验。在 macOS 上准备 Python 3.12、Xcode 命令行工具中的 Apple clang 和 `xcrun llvm-nm`，以及支持 ELF 的 `ld.lld`。脚本会从 PATH 或稳定版 Rust 工具链查找链接器，也可设置 `ARM_LD` 为其完整路径。验证环境使用 Apple clang 17.0.0（1700.6.4.2）。编译器差异可能改变布局并触发构建中止。
 

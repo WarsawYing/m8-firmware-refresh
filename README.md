@@ -1,8 +1,14 @@
 # M8 Firmware Refresh 1.4 · Standard MENU R2
 
-[简体中文](README.zh-CN.md) · [Download ver1.4 source ZIP](https://github.com/WarsawYing/m8-firmware-refresh/archive/refs/heads/ver1.4.zip) · [Previous version](https://github.com/WarsawYing/m8-firmware-refresh/tree/ver1.3)
+[简体中文](README.zh-CN.md) · [Field guide · 中文 PDF](docs/1.4/M8-Refresh-1.4-zh-CN.pdf) · [Posters](docs/1.4/posters/) · [Download ver1.4 source ZIP](https://github.com/WarsawYing/m8-firmware-refresh/archive/refs/heads/ver1.4.zip) · [Previous version](https://github.com/WarsawYing/m8-firmware-refresh/tree/ver1.3)
 
-For the original Leica M8. Supply a stock 2.014 update and build directly from this branch. Earlier releases are reconstructed locally. This repository contains source only. Offline checks do not establish camera boot, card reliability or recovery. A failed update may prevent SD card recovery.
+**Read ISO on the top LCD and adjust exposure compensation in the finder.** In M8-D mode, the rear screen stays dark after each shot. Press PLAY when you want to review a frame.
+
+The screens below come from the Standard firmware running in an emulator. Click a screen to enlarge it.
+
+| Two new rows at the end of MENU | Press SET in M8-D to open settings |
+| :---: | :---: |
+| [<img src="docs/1.4/screens/menu.png" width="320" alt="Two new rows at the end of MENU">](docs/1.4/screens/menu.png) | [<img src="docs/1.4/screens/m8-d.png" width="320" alt="Press SET in M8-D to open settings">](docs/1.4/screens/m8-d.png) |
 
 ## M8-D and the top LCD
 
@@ -10,7 +16,7 @@ Find both settings below 2.014 in MENU. Press SET to open, choose with ↑ / ↓
 
 | Menu item | Function |
 | --- | --- |
-| Top LCD | Shots shows remaining capacity. ISO shows manual sensitivity. 160, 320 and 640 read directly. 125 and 250 stand for 1250 and 2500. |
+| [Top LCD](docs/1.4/screens/top-lcd.png) | Shots shows remaining capacity. ISO shows manual sensitivity. 160, 320 and 640 read directly. 125 and 250 stand for 1250 and 2500. |
 | M8-D Mode | On suppresses routine rear-screen feedback and automatic review. PLAY still shows photos. SET opens settings. |
 
 In M8-D, tap ↑ or ↓ to check manual ISO. Tap twice in the same direction to unlock. The brief codes are 16, 32, 64, 12 and 25. The next ↑ lowers ISO and ↓ raises it. Half-press or wait about 2.3 seconds to relock. Hold INFO to see the other top LCD value briefly.
@@ -21,19 +27,33 @@ Press SET, then INFO for looks or MENU for camera settings. To leave M8-D, press
 
 ## Normal controls
 
+| Turn the dial in the ISO list | Turn the dial in standby for exposure compensation |
+| :---: | :---: |
+| [<img src="docs/1.4/screens/iso-list.png" width="320" alt="Turn the dial in the ISO list">](docs/1.4/screens/iso-list.png) | [<img src="docs/1.4/screens/ev.png" width="320" alt="Turn the dial in standby for exposure compensation">](docs/1.4/screens/ev.png) |
+
 - ↑ lowers ISO and ↓ raises it. Turn the dial in the ISO list to select a value. From standby the first dial click shows exposure compensation. Further clicks adjust by 1/3 EV.
 - INFO opens looks. Select with ↑ / ↓ or the dial. SET assigns and applies A, ← assigns and applies B. B starts at fixed monochrome. After the result, exit with INFO or a half-press. Press → in standby to switch.
 - The red frame shows the cursor. Green Last identifies the last successful transfer by name. Wait out Busy. Retry LUT unknown or DSP error with the same binding key when idle. A successful response does not confirm Blackfin matrix selection. Bindings and shift reset on power-off.
 - ← opens white balance. Press → for the grid. Preview with arrows, apply with SET, discard pending edits with INFO or a half-press.
 - For comparisons use full-size JPEG, sRGB and Standard saturation and contrast. Playback skips BIA files. Deletion can remove same-number companions.
 
+| SET assigns KODACHRM to A | Reopen INFO to see the last transfer in green |
+| :---: | :---: |
+| [<img src="docs/1.4/screens/sent.png" width="320" alt="SET assigns KODACHRM to A">](docs/1.4/screens/sent.png) | [<img src="docs/1.4/screens/last.png" width="320" alt="Reopen INFO to see the last transfer in green">](docs/1.4/screens/last.png) |
+
 ## JPEG correction
+
+| Press ↓ in Camera stats for pixel mapping | Fit the lens cap for the first of three dark frames |
+| :---: | :---: |
+| [<img src="docs/1.4/screens/stats.png" width="320" alt="Press ↓ in Camera stats for pixel mapping">](docs/1.4/screens/stats.png) | [<img src="docs/1.4/screens/armed.png" width="320" alt="Fit the lens cap for the first of three dark frames">](docs/1.4/screens/armed.png) |
 
 In normal mode press INFO, →, ↓. Fit the lens cap, choose single shot, full-size JPEG Fine and fixed white balance. Take three frames with identical settings. Press SET before each exposure and wait for card writing to finish. ISO 160 and 1/500 s are a starting point.
 
 At review, → applies in RAM and SET saves and applies. To enable saving, place both files from `BlankSlots/` at the card root, `M8PIXEL0.M13` and `M8PIXEL1.M13`. Preserve existing records. Press ↑ on the correction home page to disable. After power-on take a full-size JPEG first, return to the correction page, choose latest with → or previous with ↓ and press SET to load. Correction affects subsequent full-size JPEGs only. RAW and DNG are unchanged.
 
 ## Build and verify
+
+For the original Leica M8. Supply a stock 2.014 update and build directly from this branch. Earlier releases are reconstructed locally. No firmware image is included. Offline checks do not establish camera boot, card reliability or recovery. A failed update may prevent SD card recovery.
 
 Extract the ZIP. Provide your own original M8 **2.014** file. A different version, including 2.024, will fail the input check. On macOS use Python 3.12, Xcode command line tools including Apple clang and `xcrun llvm-nm`, and ELF-capable `ld.lld` on PATH or in the stable Rust toolchain. Alternatively set `ARM_LD` to its full path. Tested with Apple clang 17.0.0 (1700.6.4.2). Compiler differences can change the code layout and cause a safe build failure.
 
