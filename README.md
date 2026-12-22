@@ -1,12 +1,23 @@
-# M8 Firmware Refresh 1.3 · Standard E5
+# M8 Firmware Refresh 1.4 · Standard MENU R2
 
-[简体中文](README.zh-CN.md) · [Download ver1.3 source ZIP](https://github.com/WarsawYing/m8-firmware-refresh/archive/refs/heads/ver1.3.zip) · [Previous version](https://github.com/WarsawYing/m8-firmware-refresh/tree/ver1.2)
+[简体中文](README.zh-CN.md) · [Download ver1.4 source ZIP](https://github.com/WarsawYing/m8-firmware-refresh/archive/refs/heads/ver1.4.zip) · [Previous version](https://github.com/WarsawYing/m8-firmware-refresh/tree/ver1.3)
 
 For the original Leica M8. Supply a stock 2.014 update and build directly from this branch. Earlier releases are reconstructed locally. This repository contains source only. Offline checks do not establish camera boot, card reliability or recovery. A failed update may prevent SD card recovery.
 
-## From 1.2 to 1.3
+## M8-D and the top LCD
 
-The standard build is E5. It adds full-size JPEG bright point and line correction, revises ISO dial control and half-press dismissal, and checks profile data, shared buffer ownership and transfer status. The 1.2 BIA playback filter and white balance grid remain available.
+Find both settings below 2.014 in MENU. Press SET to open, choose with ↑ / ↓ or the dial and press SET to confirm. The two controls are independent.
+
+| Menu item | Function |
+| --- | --- |
+| Top LCD | Shots shows remaining capacity. ISO shows manual sensitivity. 160, 320 and 640 read directly. 125 and 250 stand for 1250 and 2500. |
+| M8-D Mode | On suppresses routine rear-screen feedback and automatic review. PLAY still shows photos. SET opens settings. |
+
+In M8-D, tap ↑ or ↓ to check manual ISO. Tap twice in the same direction to unlock. The brief codes are 16, 32, 64, 12 and 25. The next ↑ lowers ISO and ↓ raises it. Half-press or wait about 2.3 seconds to relock. Hold INFO to see the other top LCD value briefly.
+
+In aperture priority, hold the first shutter pressure point for metering. Turn the dial one click to show compensation in the finder. Further clicks adjust by 1/3 EV. Only negative values have a sign. Release to exit.
+
+Press SET, then INFO for looks or MENU for camera settings. To leave M8-D, press SET, change the first row to Off with ← / → and press SET again. In normal mode press INFO, →, ↑ and set ISO Key to Double to open the list without stepping. Power-on defaults are Shots, Off, Single and built-in colour.
 
 ## Normal controls
 
@@ -30,11 +41,11 @@ Extract the ZIP. Provide your own original M8 **2.014** file. A different versio
 /path/to/python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -B build.py /path/to/m8-2_014.upd
-(cd build/ver1.3 && shasum -a 256 -c SHA256SUMS)
-.venv/bin/python -B verify.py build/ver1.3
+(cd build/ver1.4 && shasum -a 256 -c SHA256SUMS)
+.venv/bin/python -B verify.py build/ver1.4
 ```
 
-The builder checks the intermediate images in a temporary directory and writes the final output to a new `build/ver1.3/`. For another fresh destination use `--output DIR` and pass the same path to `verify.py`. The verifier reads the supplied output directly. Unicorn needs executable memory for JIT.
+The builder checks the intermediate images in a temporary directory and writes the final output to a new `build/ver1.4/`. For another fresh destination use `--output DIR` and pass the same path to `verify.py`. The verifier reads the supplied output directly. Unicorn needs executable memory for JIT.
 
 ```text
 SHA-256
@@ -42,9 +53,10 @@ SHA-256
 ver1     da4c37a7bc5fcd7041348cbd8cd5bb30fa8f326a3db9cfaffa6c6b1f5e1d10b7
 1.2 R1   b0e3e587e7d737d77b96c0941bb7e2f087e8284aafda8ac031dd8e9a8954ac31
 1.3 E5   dbd3c8e41ae3bfd1f975c2a5743eaaa2dc3a7fec15e7b6e9651cec4b7fc59250
+1.4 R2   f3996668cd24afc8751a0d7017134b8a6d8da77ed729bfa9fc8d3a4240e5c2ee
 ```
 
-Offline checks cover long-exposure playback, protection and grouped deletion, point and line correction in a JPEG tile, pre-transfer data and all 81 white balance positions.
+Offline checks cover long-exposure playback, protection and grouped deletion, point and line correction in a JPEG tile, pre-transfer data and all 81 white balance positions. Additional checks exercise two MENU targets, 36 top LCD payloads and 32 review combinations.
 
 ## Seven additional profiles
 
@@ -53,8 +65,8 @@ Supply your own ROGER WANG 33³ sRGB CUBEs for ETERNA, FUYUNO, HARUBENI, PRONEG,
 ```sh
 .venv/bin/python -m pip install scipy==1.17.1
 .venv/bin/python -B extras.py --help
-.venv/bin/python -B extras.py /path/to/cubes build/ver1.3/PROFILES
-.venv/bin/python -B verify.py build/ver1.3
+.venv/bin/python -B extras.py /path/to/cubes build/ver1.4/PROFILES
+.venv/bin/python -B verify.py build/ver1.4
 ```
 
 ## Optional CUBE conversion

@@ -1,12 +1,23 @@
-# M8 Firmware Refresh 1.3 · 普通版 E5
+# M8 Firmware Refresh 1.4 · 普通版 MENU R2
 
-[English](README.md) · [下载 ver1.3 源码 ZIP](https://github.com/WarsawYing/m8-firmware-refresh/archive/refs/heads/ver1.3.zip) · [查看 ver1.2](https://github.com/WarsawYing/m8-firmware-refresh/tree/ver1.2)
+[English](README.md) · [下载 ver1.4 源码 ZIP](https://github.com/WarsawYing/m8-firmware-refresh/archive/refs/heads/ver1.4.zip) · [查看 ver1.3](https://github.com/WarsawYing/m8-firmware-refresh/tree/ver1.3)
 
 适用于初代 Leica M8。自备原厂 2.014，直接运行本分支的构建脚本，无需下载早期版本。仓库只提供源码。当前验证限于离线构建与仿真，实机启动、写卡和恢复仍待验证。升级失败可能导致机身无法再通过 SD 卡恢复。
 
-## 从 1.2 到 1.3
+## M8-D 与肩屏
 
-普通版以 E5 为准。新增全尺寸 JPG 亮点和亮线校正，调整 ISO 列表、拨轮和半按退出，加入色表文件检查、共享缓冲区占用检查和发送结果提示。保留 1.2 的慢门 BIA 回放过滤和白平衡偏移。
+在原厂 MENU 末尾、2.014 下方选择一项，按 SET 展开，用 ↑ ↓ 或后拨轮选择，再按 SET 确认。两项可以单独设置。
+
+| 菜单 | 操作 |
+| --- | --- |
+| Top LCD | Shots 显示余量。ISO 显示手动感光度，160、320、640 原样显示，125 和 250 分别代表 1250 和 2500。 |
+| M8-D Mode | On 关闭日常背屏提示和普通自动回放。按 PLAY 看照片，按 SET 打开设置。 |
+
+M8-D 下，单按 ↑ 或 ↓ 临时查看手动 ISO。同向短按两次解锁，肩屏短暂显示 16、32、64、12 或 25。下一次按 ↑ 降低、↓ 提高。半按快门或停约 2.3 秒重新锁定。按住 INFO 暂看肩屏另一项。
+
+快门盘置 A，保持第一压力点测光，后拨轮转一格唤出取景器提示，继续转动每格调整 1/3 EV。负值有负号，正值省略加号。松手退出。
+
+按 SET 后，INFO 打开色表，MENU 打开原厂参数页。退出 M8-D 时按 SET，第一行用左右键改为 Off，再按 SET。普通模式下可按 INFO、→、↑，把 ISO Key 改为 Double，双按只开列表。重新开机恢复 Shots、Off、Single 和原厂色彩。
 
 ## 普通模式
 
@@ -30,11 +41,11 @@
 /path/to/python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -B build.py /path/to/m8-2_014.upd
-(cd build/ver1.3 && shasum -a 256 -c SHA256SUMS)
-.venv/bin/python -B verify.py build/ver1.3
+(cd build/ver1.4 && shasum -a 256 -c SHA256SUMS)
+.venv/bin/python -B verify.py build/ver1.4
 ```
 
-脚本在临时目录逐级构建和核对摘要。最终输出写到新目录 `build/ver1.3/`，也可用 `--output DIR` 指定其他新目录。将同一路径传给 `verify.py` 可以直接检验产物。Unicorn 仿真需要 JIT 可执行内存。
+脚本在临时目录逐级构建和核对摘要。最终输出写到新目录 `build/ver1.4/`，也可用 `--output DIR` 指定其他新目录。将同一路径传给 `verify.py` 可以直接检验产物。Unicorn 仿真需要 JIT 可执行内存。
 
 ```text
 SHA-256
@@ -42,9 +53,10 @@ SHA-256
 ver1     da4c37a7bc5fcd7041348cbd8cd5bb30fa8f326a3db9cfaffa6c6b1f5e1d10b7
 1.2 R1   b0e3e587e7d737d77b96c0941bb7e2f087e8284aafda8ac031dd8e9a8954ac31
 1.3 E5   dbd3c8e41ae3bfd1f975c2a5743eaaa2dc3a7fec15e7b6e9651cec4b7fc59250
+1.4 R2   f3996668cd24afc8751a0d7017134b8a6d8da77ed729bfa9fc8d3a4240e5c2ee
 ```
 
-离线验证覆盖长曝光回放、保护及成组删除、JPG 编码块的点线校正、色表发送前的数据和 81 个白平衡位置。
+离线验证覆盖长曝光回放、保护及成组删除、JPG 编码块的点线校正、色表发送前的数据和 81 个白平衡位置。另核对 MENU 两个入口、36 组肩屏数据和 32 组自动回放组合。
 
 ## 额外七张色表
 
@@ -53,8 +65,8 @@ ver1     da4c37a7bc5fcd7041348cbd8cd5bb30fa8f326a3db9cfaffa6c6b1f5e1d10b7
 ```sh
 .venv/bin/python -m pip install scipy==1.17.1
 .venv/bin/python -B extras.py --help
-.venv/bin/python -B extras.py /path/to/cubes build/ver1.3/PROFILES
-.venv/bin/python -B verify.py build/ver1.3
+.venv/bin/python -B extras.py /path/to/cubes build/ver1.4/PROFILES
+.venv/bin/python -B verify.py build/ver1.4
 ```
 
 ## 自选 CUBE 转换

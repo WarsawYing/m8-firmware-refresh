@@ -1,4 +1,4 @@
-"""Build M8 Firmware Refresh ver1.3 E5 from a local Leica M8 2.014 update."""
+"""Build M8 Firmware Refresh ver1.4 MENU R2 from a local Leica M8 2.014 update."""
 
 import argparse
 from hashlib import sha256
@@ -16,7 +16,8 @@ SELECTOR_SHA = '10db8abada124a61bd9876f2458f90a635a0448feb77b87308c509d1404b4048
 VER1_SHA = 'da4c37a7bc5fcd7041348cbd8cd5bb30fa8f326a3db9cfaffa6c6b1f5e1d10b7'
 
 R1_SHA = 'b0e3e587e7d737d77b96c0941bb7e2f087e8284aafda8ac031dd8e9a8954ac31'
-RELEASE_SHA = 'dbd3c8e41ae3bfd1f975c2a5743eaaa2dc3a7fec15e7b6e9651cec4b7fc59250'
+E5_SHA = 'dbd3c8e41ae3bfd1f975c2a5743eaaa2dc3a7fec15e7b6e9651cec4b7fc59250'
+RELEASE_SHA = 'f3996668cd24afc8751a0d7017134b8a6d8da77ed729bfa9fc8d3a4240e5c2ee'
 SLOT_SHA = '9e260bf5fb8fc4effb4010fcf8fe4d626ea409052aaa50f664564bd7933b3904'
 PROFILES = {
     'DEFAULT.LUT': '0410646d30d697cd3d6f728c9d39ae7df248c135c03d9b319356ebfe0e6c9187',
@@ -90,7 +91,10 @@ def run_build(stock, work, output):
     update, meta = build13.build(update, meta)
     update, meta = build4.build(update, meta)
     update, meta = build5.build(update, meta)
-    verify(update, RELEASE_SHA, 'M8 Firmware Refresh ver1.3 E5')
+    verify(update, E5_SHA, 'M8 Firmware Refresh ver1.3 E5')
+    from refresh14 import build14
+    update = build14.build(update, meta)
+    verify(update, RELEASE_SHA, 'M8 Firmware Refresh ver1.4 MENU R2')
 
     profiles = output / 'PROFILES'
     profiles.mkdir(parents=True)
@@ -127,7 +131,7 @@ def run_build(stock, work, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('stock', type=Path, help='local Leica M8 2.014 update file')
-    parser.add_argument('--output', type=Path, default=Path('build/ver1.3'),
+    parser.add_argument('--output', type=Path, default=Path('build/ver1.4'),
                         help='new directory for the update and SD card profiles')
     args = parser.parse_args()
     source = args.stock.read_bytes()
@@ -138,7 +142,7 @@ def main():
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='.m8-build-', dir=output.parent) as tmp:
         work = Path(tmp)
-        result = work / 'ver1.3'
+        result = work / 'ver1.4'
         run_build(source, work, result)
         if output.exists() or output.is_symlink():
             parser.error(f'output already exists: {output}')
