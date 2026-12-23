@@ -1,4 +1,4 @@
-"""Run offline checks against one completed public MENU R2 build. Never rebuild."""
+"""Run offline checks against one completed public 1.4.1 Standard build. Never rebuild."""
 import argparse
 from pathlib import Path
 from struct import unpack_from as u, pack
@@ -13,10 +13,10 @@ from itertools import product
 if not __debug__:
     raise SystemExit('Tests require assertions. Disable Python optimization.')
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('output', type=Path, nargs='?', default=Path('build/ver1.4'))
+parser.add_argument('output', type=Path, nargs='?', default=Path('build/ver1.4.1'))
 p = parser.parse_args().output
 img = (p / 'M8-2_014.UPD').read_bytes()
-verify(img, RELEASE_SHA, 'MENU R2')
+verify(img, RELEASE_SHA, '1.4.1 Standard')
 for slot in ('M8PIXEL0.M13', 'M8PIXEL1.M13'):
     verify((p / 'BlankSlots' / slot).read_bytes(), SLOT_SHA, slot)
 from extras import EXTRAS

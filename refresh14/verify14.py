@@ -15,12 +15,13 @@ from refresh13.verify13 import device, run
 
 def exercise(pxa):
     check_top(pxa)
+    check_eyepiece(pxa)
     emulators = []
 
     class Candidate(play.em.Emu):
         def __init__(self, pxa, *args, **kwargs):
             super().__init__(pxa, *args, **kwargs)
-            self.real.append((0xd7824, 0xd7840))
+            self.real.append((0xd5dd4, 0xd5df0))
             emulators.append(self)
 
     with patch.object(play.em, 'Emu', Candidate):
@@ -81,9 +82,9 @@ def check_top(pxa):
     site = 0x3784c
     op, = unpack_from('<I', pxa, site - 0x20000)
     target = site + 8 + 4 * (op & 0xffffff)
-    assert op >> 24 == 0xeb and target == 0xd784c
-    assert unpack_from('<II', pxa, 0xec180-0x20000)[0] == 0xd6d98
-    assert unpack_from('<I', pxa, 0xec150-0x20000)[0] == 0xd7800
+    assert op >> 24 == 0xeb and target == 0xd63f4
+    assert unpack_from('<II', pxa, 0xec180-0x20000)[0] == 0xd6fb0
+    assert unpack_from('<I', pxa, 0xec150-0x20000)[0] == 0xd5db0
     sent = []
 
     def stub(cpu, pc, size, user):
@@ -95,18 +96,73 @@ def check_top(pxa):
 
     for addr in (0x3de58, 0x2c040, 0xb4764):
         cpu.hook_add(UC_HOOK_CODE, stub, begin=addr, end=addr)
-    for i, (full, hint) in enumerate(zip([160, 320, 640, 125, 250, 386],
-                                          [16, 32, 64, 12, 25, 386])):
+    for i, full in enumerate([160, 320, 640, 125, 250, 386]):
         cpu.mem_write(settings + 32, pack('<H', i))
-        for mode, iso, flash, peek, left, expected in [
-                (0, 0, 0, 0, 386, 386), (0, 1, 0, 0, 386, full),
-                (1, 1, 1, 0, 386, hint), (1, 1, 0, 1, 386, 386),
-                (1, 0, 0, 1, 386, full), (1, 1, 0, 0, 0, 0)]:
+        for mode, iso, left, bad in product((0, 1), (0, 1), (386, 0, 0xffffffff), (0, 1)):
             data = bytearray(40)
-            data[0], data[1], data[7], data[8] = mode, iso, flash, peek
-            data[20:24] = pack('<I', 500)
+            data[0], data[1], data[37] = mode, iso, bad
+            # Wheel and first-contact state no longer change the shoulder display.
+            data[7:9] = bytes([1, 255])
             cpu.mem_write(state, bytes(data))
             sent.clear()
             assert run(cpu, target, 0xdead0, (0x400000, 8, left)) == 0
-            assert sent == [expected], (i, mode, iso, flash, peek, sent)
-    print('PASS MENU targets and 36 LCD payloads with simulated profile, clock and transport')
+            expected = full if iso and left == 386 and not bad else left
+            assert sent == [expected], (i, mode, iso, bad, left, sent)
+    print('PASS MENU targets and 144 shoulder LCD payloads with simulated transport')
+
+
+def check_eyepiece(pxa):
+    """Execute C1 and the display handler. Stub time and serial transport only."""
+    from unicorn.arm_const import UC_ARM_REG_R1, UC_ARM_REG_R4, UC_ARM_REG_R6
+    cpu = device(pxa)
+    state, app, context, msg = 0x154700, 0x400000, 0x440000, 0x470000
+    cpu.mem_map(0x154000, 0x30000)
+    cpu.mem_map(app, 0x80000)
+    cpu.mem_write(0xd4220, pack('<I', app))
+    cpu.mem_write(0x17fe40, pack('<II', app, app))
+    cpu.mem_write(msg + 8, pack('<III', 8, 1, 0x443134a5))
+    # An ordinary battery message can extend first contact, never invent it.
+    saved = {UC_ARM_REG_R4: msg, UC_ARM_REG_R6: context}
+    for prior, level, held in product(range(9), range(256), (0, 255)):
+        cpu.mem_write(context + 0x17e38, pack('<I', prior))
+        cpu.mem_write(msg + 12, pack('<I', level))
+        cpu.mem_write(state + 8, bytes([held]))
+        run(cpu, 0x33744, 0x33748, (), saved)
+        expected = (prior == 0 or (prior == 5 and held == 255)) and 5 <= level <= 100
+        assert cpu.mem_read(state + 8, 1)[0] == 255 * expected, (prior, level, held)
+        assert cpu.reg_read(UC_ARM_REG_R2) == 8
+    print('PASS 4608 first-contact cases at the installed C1 hook')
+
+    calls = []
+
+    def stub(cpu, pc, size, user):
+        if pc == 0x3de58:
+            assert cpu.reg_read(UC_ARM_REG_R0) == context + 0x50c0
+            assert cpu.reg_read(UC_ARM_REG_R1) == 10  # Eyepiece, not top LCD.
+            calls.append(cpu.reg_read(UC_ARM_REG_R2))
+        cpu.reg_write(UC_ARM_REG_R0, 100 if pc == 0xb4764 else failure)
+        cpu.reg_write(UC_ARM_REG_PC, cpu.reg_read(UC_ARM_REG_LR))
+
+    for addr in (0x3de58, 0xb4764):
+        cpu.hook_add(UC_HOOK_CODE, stub, begin=addr, end=addr)
+    handler, = unpack_from('<I', pxa, 0xef0d8 - 0x20000)
+    assert handler == 0xd675c
+    cpu.mem_write(msg + 12, pack('<I', 1))
+    for mode, active, expiry, failure in product((0, 1), (0, 1), (100, 101), (0, 1)):
+        data = bytearray(40)
+        data[0], data[9], data[10] = mode, 1, 1
+        data[20:24] = pack('<I', expiry)
+        cpu.mem_write(state, bytes(data))
+        cpu.mem_write(app + 0x2548c, pack('<H', active))
+        calls.clear()
+        for _ in range(2):
+            assert run(cpu, handler, 0xdead0, (context, msg)) == 0
+        on = active and expiry > 100
+        assert calls == ([1] if on else [])
+        if on:
+            assert cpu.mem_read(state + 6, 1) == (b'E' if failure else b'Y')
+        cpu.mem_write(state + 9, bytes(1))
+        assert run(cpu, handler, 0xdead0, (context, msg)) == 0
+        assert calls == ([1] + [0] * (1 + failure) if on else [])
+        assert cpu.mem_read(state + 35, 1)[0] == (failure if on else 0)
+    print('PASS 16 eyepiece command cases including expiry, duplicate delivery and serial errors')
